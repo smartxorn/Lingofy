@@ -13,7 +13,7 @@ func main() {
 
 	llm1 := &llm.LlmMock{}
 	prompt1 := prompt.New("ciao come stai?")
-	pipe1 := pipeline.NewStep(llm1, prompt1, nil, decoder.NewDefaultDecoder())
+	pipe1 := pipeline.NewStep("step1", llm1, prompt1, nil, decoder.NewDefaultDecoder(), nil)
 
 	myout := &struct {
 		First  string
@@ -26,7 +26,7 @@ func main() {
 			"saluti": "ciao",
 		},
 	)
-	pipe2 := pipeline.NewStep(llm2, prompt2, myout, decoder.NewJSONDecoder())
+	pipe2 := pipeline.NewStep("step2", llm2, prompt2, myout, decoder.NewJSONDecoder(), nil)
 
 	var values []string
 	prompt3, _ := prompt.NewPromptTemplate(
@@ -35,7 +35,7 @@ func main() {
 			"saluti": "ciao",
 		},
 	)
-	pipe3 := pipeline.NewStep(llm1, prompt3, values, decoder.NewRegExDecoder(`(\w+)\s(\w+)\s(.*)`))
+	pipe3 := pipeline.NewStep("step3", llm1, prompt3, values, decoder.NewRegExDecoder(`(\w+)\s(\w+)\s(.*)`), nil)
 
 	ovearallPipe := pipeline.New(
 		pipe1,
