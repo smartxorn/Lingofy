@@ -27,12 +27,15 @@ func main() {
 		panic(err)
 	}
 
+	ctx = observer.ContextWithObserverInstance(ctx, o)
+	ctx = observer.ContextWithTraceID(ctx, trace.ID)
+
 	r := rag.New(
 		index.New(
 			jsondb.New().WithPersist("db.json"),
-			openaiembedder.New(openaiembedder.AdaEmbeddingV2).WithObserver(o, trace.ID),
+			openaiembedder.New(openaiembedder.AdaEmbeddingV2),
 		),
-	).WithTopK(3).WithObserver(o, trace.ID)
+	).WithTopK(3)
 
 	_, err = os.Stat("db.json")
 	if os.IsNotExist(err) {
@@ -43,7 +46,7 @@ func main() {
 	}
 
 	a := assistant.New(
-		openai.New().WithTemperature(0).WithObserver(o, trace.ID),
+		openai.New().WithTemperature(0),
 	).WithParameters(
 		assistant.Parameters{
 			AssistantName:      "AI Pirate Assistant",
@@ -58,7 +61,7 @@ func main() {
 				thread.NewTextContent("what is the purpose of NATO?"),
 			),
 		),
-	).WithObserver(o, trace.ID)
+	)
 
 	err = a.Run(ctx)
 	if err != nil {
